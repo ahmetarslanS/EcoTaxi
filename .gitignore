@@ -48,3 +48,7 @@ example
 # supabase
 supabase/.temp
 supabase/.branches
+
+# Firebase service-account keys (FCM V1) are secrets — never commit them
+*firebase-adminsdk*.json
+fcm-service-account*.json
