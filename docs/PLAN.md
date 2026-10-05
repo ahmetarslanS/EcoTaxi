@@ -19,7 +19,7 @@ Durum: ✅ bitti · 🟡 devam ediyor · ⬜ başlanmadı
 ## Faz 1 — Kimlik, Profil, Çok Üniversite 🟡
 
 - [x] **Çok üniversiteli şema:** `universities`, `university_domains`, `allowed_emails`; kullanıcı, nokta ve yolculuk
-      üniversiteye bağlı; RLS ile üniversiteler birbirini görmez. İlk kiracı: İEÜ (`std.ieu.edu.tr`, `ieu.edu.tr`)
+      üniversiteye bağlı; RLS ile üniversiteler birbirini görmez. İlk kiracı: İEÜ (`std.ieu.edu.tr` öğrenci, `ieu.edu.tr` personel, `alu.ieu.edu.tr` mezun)
 - [x] **Şifresiz giriş:** e-postaya 6 haneli kod (SMS yok). Şifreyle giriş ikincil yol (mağaza demo hesabı için)
 - [x] Kayıtta Kullanım Koşulları + KVKK onayı (sürümüyle kaydediliyor)
 - [x] Profil: kişisel bilgiler (ad, isteğe bağlı telefon ve cinsiyet), hesap silme, yasal metinler
