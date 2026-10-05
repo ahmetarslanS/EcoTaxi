@@ -249,6 +249,10 @@ otp_expiry = 3600
 subject = "EcoTaxi doğrulama kodun"
 content_path = "./supabase/templates/confirmation.html"
 
+[auth.email.template.magic_link]
+subject = "EcoTaxi giriş kodun"
+content_path = "./supabase/templates/magic_link.html"
+
 [auth.email.template.recovery]
 subject = "EcoTaxi şifre sıfırlama kodun"
 content_path = "./supabase/templates/recovery.html"
