@@ -27,6 +27,9 @@ Notifications.setNotificationHandler({
 
 let currentToken: string | null = null;
 
+// Dev-only handle for scripted push tests over the Metro debugger. Stripped from release builds.
+if (__DEV__) (globalThis as { __push?: unknown }).__push = { Notifications, projectId: () => projectId() };
+
 export type PushStatus = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
 function projectId(): string | undefined {

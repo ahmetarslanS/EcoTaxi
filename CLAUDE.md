@@ -77,6 +77,10 @@ keyboard is Turkish, so enter text via `xcrun simctl pbcopy <id>` + `axe key-com
 
 Android: AVD `EcoTaxi_API36` (Android 16). `adb reverse tcp:54321 tcp:54321` so the emulator reaches local
 Supabase at 127.0.0.1; `npx expo run:android --device EcoTaxi_API36`. Drive with `adb shell input tap/text`.
+After changing `app.json` native config (e.g. googleServicesFile) run `npx expo prebuild -p android` first.
+The Android dev client ignores `?url=` in launch links and reopens the last server.
+Push smoke test: the **DEV**-only `globalThis.__push` exposes Notifications; fetch a token over the Metro
+debugger and POST it to https://exp.host/--/api/v2/push/send (real FCM delivery works on the emulator).
 After `db:reset` the app may hold a session for a deleted user; AuthProvider signs it out on launch.
 
 ## Adding a university
