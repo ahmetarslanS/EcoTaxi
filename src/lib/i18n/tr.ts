@@ -1,0 +1,68 @@
+export const tr = {
+  common: {
+    appName: 'EcoTaxi',
+    continue: 'Devam et',
+    cancel: 'Vazgeç',
+    save: 'Kaydet',
+    loading: 'Yükleniyor…',
+    comingSoon: 'Bu bölüm yakında geliyor.',
+    genericError: 'Bir şeyler ters gitti. Lütfen tekrar dene.',
+  },
+  auth: {
+    tagline: 'Kampüse giden yolu paylaş.',
+    email: 'Üniversite e-postası',
+    emailPlaceholder: 'ad.soyad@std.ieu.edu.tr',
+    password: 'Şifre',
+    passwordPlaceholder: 'En az 8 karakter',
+    fullName: 'Ad Soyad',
+    signIn: 'Giriş yap',
+    signUp: 'Kayıt ol',
+    noAccount: 'Hesabın yok mu? Kayıt ol',
+    haveAccount: 'Zaten hesabın var mı? Giriş yap',
+    forgotPassword: 'Şifremi unuttum',
+    verifyTitle: 'E-postanı doğrula',
+    verifyBody: '{{email}} adresine 6 haneli bir kod gönderdik.',
+    code: 'Doğrulama kodu',
+    verify: 'Doğrula',
+    resendCode: 'Kodu tekrar gönder',
+    codeResent: 'Yeni kod gönderildi.',
+    resetTitle: 'Şifreni sıfırla',
+    resetBody: 'E-postana gelen kodu ve yeni şifreni gir.',
+    sendCode: 'Kod gönder',
+    newPassword: 'Yeni şifre',
+    resetPassword: 'Şifreyi güncelle',
+    errors: {
+      invalidEmail: 'Geçerli bir e-posta gir.',
+      notUniversityEmail: 'Yalnızca İzmir Ekonomi Üniversitesi e-postasıyla kayıt olabilirsin.',
+      passwordTooShort: 'Şifre en az 8 karakter olmalı.',
+      nameRequired: 'Adını ve soyadını gir.',
+      codeInvalid: 'Kod 6 haneli olmalı.',
+      invalidCredentials: 'E-posta veya şifre hatalı.',
+      emailNotConfirmed: 'E-postan henüz doğrulanmadı.',
+      alreadyRegistered: 'Bu e-posta ile zaten bir hesap var.',
+      otpExpired: 'Kod hatalı ya da süresi dolmuş.',
+      rateLimited: 'Çok fazla deneme yaptın. Biraz bekleyip tekrar dene.',
+    },
+  },
+  tabs: {
+    rides: 'Yolculuklar',
+    create: 'Oluştur',
+    inbox: 'Mesajlar',
+    profile: 'Profil',
+  },
+  profile: {
+    signOut: 'Çıkış yap',
+    deleteAccount: 'Hesabımı sil',
+    deleteConfirmTitle: 'Hesap silinsin mi?',
+    deleteConfirmBody:
+      'Tüm yolculukların, mesajların ve puanların kalıcı olarak silinir. Bu işlem geri alınamaz.',
+    roleStudent: 'Öğrenci',
+    roleStaff: 'Akademik / İdari Personel',
+    rating: '{{avg}} ★ ({{count}} değerlendirme)',
+    noRating: 'Henüz değerlendirme yok',
+  },
+} as const;
+
+/** Same keys as `tr`, any string values. */
+type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> };
+export type Translations = DeepStrings<typeof tr>;
