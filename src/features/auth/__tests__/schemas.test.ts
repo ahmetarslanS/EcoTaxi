@@ -47,8 +47,8 @@ describe('auth schemas', () => {
     expect(result.data).toEqual({ fullName: 'Ali Veli', email: 'ali@std.ieu.edu.tr', consent: true });
   });
 
-  it('validates 6-digit codes', () => {
-    expect(codeField.safeParse(' 123456 ').success).toBe(true);
-    expect(codeField.safeParse('12345').success).toBe(false);
+  it('validates codes of the configured length', () => {
+    expect(codeField.safeParse(' 12345678 ').success).toBe(true);
+    expect(codeField.safeParse('123456').success).toBe(false);
   });
 });

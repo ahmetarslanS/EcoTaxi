@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View, type TextInput } from 'react-native';
 
 import { Button, FormMessage, Screen, Text, TextField } from '@/components/ui';
+import { OTP_LENGTH } from '@/config/app';
 import { Spacing } from '@/constants/theme';
 import { requestSignInCode, requestSignUpCode, verifyEmailCode } from '@/features/auth/api';
 import { AuthHeader } from '@/features/auth/components/auth-header';
@@ -69,7 +70,10 @@ export default function VerifyScreen() {
 
   return (
     <Screen mode="bare">
-      <AuthHeader title={t('auth.verifyTitle')} subtitle={t('auth.verifyBody', { email })} />
+      <AuthHeader
+        title={t('auth.verifyTitle')}
+        subtitle={t('auth.verifyBody', { email, length: OTP_LENGTH })}
+      />
       <View style={styles.form}>
         <TextField
           ref={inputRef}
@@ -78,12 +82,12 @@ export default function VerifyScreen() {
           keyboardType="number-pad"
           autoComplete="one-time-code"
           textContentType="oneTimeCode"
-          maxLength={6}
+          maxLength={OTP_LENGTH}
           value={code}
           onChangeText={(value) => {
             const digits = value.replace(/\D/g, '');
             setCode(digits);
-            if (digits.length === 6) void verify(digits);
+            if (digits.length === OTP_LENGTH) void verify(digits);
           }}
           style={styles.codeInput}
           hint={t('auth.checkSpam')}

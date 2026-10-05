@@ -1,12 +1,14 @@
 import { z } from 'zod';
 
+import { OTP_LENGTH } from '@/config/app';
+
 // Messages are i18n keys; screens translate them.
 export const emailField = z.string().trim().toLowerCase().pipe(z.email('auth.errors.invalidEmail'));
 
 export const codeField = z
   .string()
   .trim()
-  .regex(/^\d{6}$/, 'auth.errors.codeInvalid');
+  .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), 'auth.errors.codeInvalid');
 
 export const emailSchema = z.object({ email: emailField });
 
