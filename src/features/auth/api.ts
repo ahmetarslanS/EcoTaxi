@@ -1,4 +1,5 @@
 import { TERMS_VERSION } from '@/config/app';
+import { unregisterPush } from '@/features/notifications/push';
 import { supabase } from '@/lib/supabase';
 
 // Thin wrappers so screens never talk to supabase.auth directly. All throw on error.
@@ -31,6 +32,7 @@ export async function signInWithPassword(email: string, password: string) {
 }
 
 export async function signOut() {
+  await unregisterPush().catch(() => undefined);
   const { error } = await supabase.auth.signOut();
   if (error) throw error;
 }

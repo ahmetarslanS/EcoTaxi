@@ -50,7 +50,10 @@ export default function PasswordSignInScreen() {
           keyboardType="email-address"
           textContentType="username"
           value={form.email}
-          onChangeText={(email) => setForm((f) => ({ ...f, email }))}
+          onChangeText={(email) => {
+            setForm((f) => ({ ...f, email }));
+            setErrors((e) => ({ ...e, email: undefined }));
+          }}
           error={errorText(errors.email)}
         />
         <TextField
@@ -60,7 +63,10 @@ export default function PasswordSignInScreen() {
           textContentType="password"
           returnKeyType="go"
           value={form.password}
-          onChangeText={(password) => setForm((f) => ({ ...f, password }))}
+          onChangeText={(password) => {
+            setForm((f) => ({ ...f, password }));
+            setErrors((e) => ({ ...e, password: undefined }));
+          }}
           error={errorText(errors.password)}
           onSubmitEditing={onSubmit}
         />

@@ -94,7 +94,7 @@ select t.ok((select capacity = 4 and status = 'open' from public.rides where id 
 -- chat ---------------------------------------------------------------------
 select t.login('00000000-0000-0000-0000-00000000000b');
 insert into public.messages (ride_id, sender_id, body) values (:'ride1', auth.uid(), 'Merhaba!');
-select t.ok((select count(*) = 1 from public.messages), 'accepted member reads chat');
+select t.ok((select count(*) = 1 from public.messages where kind = 'user'), 'accepted member reads chat');
 select t.ok((select count(*) = 1 from public.ride_contacts(:'ride1')), 'accepted member sees co-member phones');
 select t.login('00000000-0000-0000-0000-00000000000d');
 select t.ok((select count(*) = 0 from public.ride_contacts(:'ride1')), 'pending member sees no phones');
@@ -103,7 +103,7 @@ select t.login('00000000-0000-0000-0000-00000000000d');
 select t.ok((select count(*) = 0 from public.messages), 'pending member cannot read chat');
 select t.login('00000000-0000-0000-0000-00000000000a');
 insert into public.blocks (blocker_id, blocked_id) values (auth.uid(), '00000000-0000-0000-0000-00000000000b');
-select t.ok((select count(*) = 0 from public.messages), 'messages from blocked users are hidden');
+select t.ok((select count(*) = 0 from public.messages where kind = 'user'), 'messages from blocked users are hidden');
 delete from public.blocks where blocker_id = auth.uid();
 
 -- women-only ---------------------------------------------------------------
@@ -152,6 +152,51 @@ select t.ok((select rating_avg = 4 and rating_count = 1 from public.profiles whe
 
 select t.ok((select rides_shared = 1 and co2_saved_kg > 0 and money_saved = 90 from public.my_impact()), 'impact: 1 ride, half of 180 TRY saved');
 select t.ok((select rides_shared = 1 and people = 2 from public.university_impact()), 'campus impact totals');
+
+-- chat & notifications (phase 4) -------------------------------------------
+select t.login('00000000-0000-0000-0000-00000000000e');
+select public.create_ride('taxi_share', 'to_campus', 'Balçova Metro', 38.3905, 27.0560, 'İEÜ Balçova Kampüsü', 38.3878, 27.0447,
+                          now() + interval '28 minutes', 3::smallint, 90) as ride_c \gset
+select t.login('00000000-0000-0000-0000-00000000000b');
+insert into public.ride_members (ride_id, user_id) values (:'ride_c', auth.uid());
+reset role;
+select t.ok((select count(*) = 1 from public.notifications where kind = 'join_request'
+             and user_id = '00000000-0000-0000-0000-00000000000e' and ride_id = :'ride_c'), 'organizer notified of join request');
+set role authenticated;
+select t.ok((select count(*) = 0 from public.notifications where user_id <> auth.uid()), 'notifications are private to their recipient');
+select t.login('00000000-0000-0000-0000-00000000000e');
+select t.ok((select count(*) = 1 from public.notifications where ride_id = :'ride_c'), 'recipient reads own notification');
+update public.ride_members set status = 'accepted' where ride_id = :'ride_c' and user_id = '00000000-0000-0000-0000-00000000000b';
+reset role;
+select t.ok((select count(*) = 1 from public.notifications where kind = 'request_accepted' and user_id = '00000000-0000-0000-0000-00000000000b' and ride_id = :'ride_c'), 'requester notified of acceptance');
+select t.ok((select count(*) = 1 from public.messages where ride_id = :'ride_c' and kind = 'system' and body = 'joined'), 'system message when someone joins');
+set role authenticated;
+select t.expect_error(format($$insert into public.messages (ride_id, sender_id, kind, body) values (%L, auth.uid(), 'system', 'joined')$$, :'ride_c'), 'row-level security');
+select t.login('00000000-0000-0000-0000-00000000000b');
+insert into public.messages (ride_id, sender_id, body) values (:'ride_c', auth.uid(), 'Merhaba, metrodayım');
+insert into public.messages (ride_id, sender_id, body) values (:'ride_c', auth.uid(), 'Bekliyorum');
+select t.login('00000000-0000-0000-0000-00000000000e');
+select t.ok((select unread = 2 from public.my_unread_counts() where ride_id = :'ride_c'), 'two unread messages');
+select public.mark_ride_read(:'ride_c');
+select t.ok((select count(*) = 0 from public.my_unread_counts() where ride_id = :'ride_c'), 'mark read clears unread');
+reset role;
+select t.ok((select count(*) = 1 from public.notifications where kind = 'new_message' and user_id = '00000000-0000-0000-0000-00000000000e' and ride_id = :'ride_c'), 'message pushes are throttled per ride');
+select public.run_ride_maintenance();
+select t.ok((select count(*) = 2 from public.notifications where kind = 'reminder' and ride_id = :'ride_c'), 'reminder sent to both riders ~30 min before');
+select public.run_ride_maintenance();
+select t.ok((select count(*) = 2 from public.notifications where kind = 'reminder' and ride_id = :'ride_c'), 'reminder sent only once');
+update public.profiles set locale = 'en' where id = '00000000-0000-0000-0000-00000000000b';
+set role authenticated;
+select t.login('00000000-0000-0000-0000-00000000000e');
+update public.rides set status = 'cancelled' where id = :'ride_c';
+reset role;
+select t.ok((select title = 'Ride cancelled' from public.notifications where kind = 'ride_cancelled' and user_id = '00000000-0000-0000-0000-00000000000b' and ride_id = :'ride_c'), 'notification text follows recipient locale');
+set role authenticated;
+select t.login('00000000-0000-0000-0000-00000000000b');
+select public.register_push_token('ExponentPushToken[test]', 'ios');
+select t.login('00000000-0000-0000-0000-00000000000e');
+select public.register_push_token('ExponentPushToken[test]', 'ios');
+select t.ok((select count(*) = 1 from public.push_tokens), 'device token moves to the signed-in account');
 
 -- moderation / deletion ----------------------------------------------------
 select t.login('00000000-0000-0000-0000-00000000000d');

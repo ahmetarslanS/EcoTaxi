@@ -13,6 +13,7 @@ import {
   Text,
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { useUnreadCounts } from '@/features/chat/api';
 import { useMyRides } from '@/features/rides/api';
 import { RideCard } from '@/features/rides/components/ride-card';
 
@@ -20,6 +21,7 @@ export default function TripsScreen() {
   const { t } = useTranslation();
   const [scope, setScope] = useState<'upcoming' | 'past'>('upcoming');
   const rides = useMyRides(scope);
+  const unread = useUnreadCounts().data ?? {};
 
   return (
     <Screen
@@ -54,7 +56,13 @@ export default function TripsScreen() {
               ride={ride}
               showDate
               footer={
-                scope === 'past' ? undefined : ride.isCreator ? (
+                scope === 'past' ? undefined : (unread[ride.id] ?? 0) > 0 ? (
+                  <Badge
+                    label={t('chat.openWithUnread', { count: unread[ride.id] })}
+                    icon={Icons.chat}
+                    tone="accent"
+                  />
+                ) : ride.isCreator ? (
                   ride.pendingRequests > 0 ? (
                     <Badge label={t('trips.requests', { count: ride.pendingRequests })} tone="accent" />
                   ) : (

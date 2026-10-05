@@ -58,7 +58,10 @@ export default function SignInScreen() {
           textContentType="username"
           returnKeyType="send"
           value={email}
-          onChangeText={setEmail}
+          onChangeText={(value) => {
+            setEmail(value);
+            setError(undefined);
+          }}
           onSubmitEditing={onSubmit}
         />
         <FormMessage message={errorText(error)} />

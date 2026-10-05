@@ -29,7 +29,8 @@ Durum: ✅ bitti · 🟡 devam ediyor · ⬜ başlanmadı
 - [ ] **(Sen)** Özel SMTP: hosted Supabase'in varsayılan e-postası yalnızca proje ekibine mail atar; öğrencilere
       kod gitmesi için Resend (ücretsiz katman) + alan adı gerekli
 - [ ] Profil fotoğrafı (Supabase Storage) — isteğe bağlı, sonra
-- [ ] Gerçek cihazda uçtan uca test (iOS + Android)
+- [x] iOS simülatörde arayüzden uçtan uca kayıt (AXe ile)
+- [ ] Android emülatör + gerçek cihaz testi
 
 ## Faz 2 — Yolculuklar ✅ (ilk sürüm)
 
@@ -52,13 +53,22 @@ Rapor FR-3, FR-4 · Mockup: Şekil 12, 13, 14
 - [ ] Konuma yakın yolculuk araması (`search_rides` RPC hazır)
 - [ ] "Bu rota için yolculuk açılınca haber ver" (kayıtlı arama → bildirim)
 
-## Faz 4 — Sohbet ve Bildirimler ⬜
+## Faz 4 — Sohbet ve Bildirimler 🟡
 
 Rapor FR-5 · Mockup: Şekil 15
 
-- [ ] Yolculuk başına grup sohbeti (Supabase Realtime; tablo ve RLS hazır)
-- [ ] Push bildirimleri (Expo Push + DB webhook → Edge Function): katılma isteği, onay/ret, yeni mesaj, kalkıştan 30 dk önce hatırlatma
-- [ ] Onaylı üyeler arasında telefonla arama (`ride_contacts` hazır)
+- [x] Yolculuk başına gerçek zamanlı grup sohbeti (Supabase Realtime), yalnızca onaylı üyeler
+- [x] Sistem mesajları (katıldı / ayrıldı / iptal), okunmamış sayacı, "Yolculuklarım" sekmesinde rozet
+- [x] Mesajı şikâyet etme / göndereni engelleme (uzun bas), engellenenin mesajları gizli
+- [x] Onaylı üyeleri telefonla arama (`ride_contacts`)
+- [x] Bildirim kuyruğu (`notifications`): katılma isteği, kabul/ret, yeni mesaj (yolculuk başına dakikada 1),
+      iptal, kalkıştan ~30 dk önce hatırlatma; metin alıcının diline göre
+- [x] Push teslimi: DB → Expo Push API (pg_net), sunucu/secret yok; bildirime dokununca ilgili ekran açılır
+- [x] İzin, ilk yolculuk oluşturma/katılma anında kendi açıklamamızla isteniyor
+- [ ] **(Sen)** Expo hesabı + `npx eas-cli init` → `projectId` (ücretsiz). Bu olmadan cihaz push token'ı alınamaz
+- [ ] **(Sen)** Android push: Firebase projesi (yalnızca FCM, ücretsiz) → `google-services.json` + FCM V1 anahtarını EAS'a yükle
+- [ ] **(Sen)** iOS push: Apple Developer hesabı ($99/yıl) → APNs anahtarı EAS'a. iOS simülatörü uzak push almaz
+- [ ] Uygulama içi bildirim listesi (tablo hazır)
 
 ## Faz 5 — Puanlama ⬜
 

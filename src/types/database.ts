@@ -70,6 +70,7 @@ export type Database = {
           body: string;
           created_at: string;
           id: number;
+          kind: Database['public']['Enums']['message_kind'];
           ride_id: string;
           sender_id: string;
         };
@@ -77,6 +78,7 @@ export type Database = {
           body: string;
           created_at?: string;
           id?: never;
+          kind?: Database['public']['Enums']['message_kind'];
           ride_id: string;
           sender_id: string;
         };
@@ -84,6 +86,7 @@ export type Database = {
           body?: string;
           created_at?: string;
           id?: never;
+          kind?: Database['public']['Enums']['message_kind'];
           ride_id?: string;
           sender_id?: string;
         };
@@ -98,6 +101,60 @@ export type Database = {
           {
             foreignKeyName: 'messages_sender_id_fkey';
             columns: ['sender_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      notifications: {
+        Row: {
+          body: string;
+          created_at: string;
+          data: NonNullable<Json>;
+          id: number;
+          kind: string;
+          pushed_at: string | null;
+          read_at: string | null;
+          ride_id: string | null;
+          title: string;
+          user_id: string;
+        };
+        Insert: {
+          body: string;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: never;
+          kind: string;
+          pushed_at?: string | null;
+          read_at?: string | null;
+          ride_id?: string | null;
+          title: string;
+          user_id: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          data?: NonNullable<Json>;
+          id?: never;
+          kind?: string;
+          pushed_at?: string | null;
+          read_at?: string | null;
+          ride_id?: string | null;
+          title?: string;
+          user_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'notifications_ride_id_fkey';
+            columns: ['ride_id'];
+            isOneToOne: false;
+            referencedRelation: 'rides';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'notifications_user_id_fkey';
+            columns: ['user_id'];
             isOneToOne: false;
             referencedRelation: 'profiles';
             referencedColumns: ['id'];
@@ -156,6 +213,7 @@ export type Database = {
           gender: Database['public']['Enums']['gender'] | null;
           id: string;
           is_suspended: boolean;
+          locale: string;
           phone: string | null;
           rating_avg: number;
           rating_count: number;
@@ -171,6 +229,7 @@ export type Database = {
           gender?: Database['public']['Enums']['gender'] | null;
           id: string;
           is_suspended?: boolean;
+          locale?: string;
           phone?: string | null;
           rating_avg?: number;
           rating_count?: number;
@@ -186,6 +245,7 @@ export type Database = {
           gender?: Database['public']['Enums']['gender'] | null;
           id?: string;
           is_suspended?: boolean;
+          locale?: string;
           phone?: string | null;
           rating_avg?: number;
           rating_count?: number;
@@ -351,6 +411,7 @@ export type Database = {
         Row: {
           created_at: string;
           is_creator: boolean;
+          last_read_at: string;
           ride_id: string;
           status: Database['public']['Enums']['member_status'];
           updated_at: string;
@@ -359,6 +420,7 @@ export type Database = {
         Insert: {
           created_at?: string;
           is_creator?: boolean;
+          last_read_at?: string;
           ride_id: string;
           status?: Database['public']['Enums']['member_status'];
           updated_at?: string;
@@ -367,6 +429,7 @@ export type Database = {
         Update: {
           created_at?: string;
           is_creator?: boolean;
+          last_read_at?: string;
           ride_id?: string;
           status?: Database['public']['Enums']['member_status'];
           updated_at?: string;
@@ -484,6 +547,7 @@ export type Database = {
           notes: string | null;
           origin: unknown;
           origin_name: string;
+          reminder_sent_at: string | null;
           seats_taken: number;
           series_id: string | null;
           status: Database['public']['Enums']['ride_status'];
@@ -505,6 +569,7 @@ export type Database = {
           notes?: string | null;
           origin: unknown;
           origin_name: string;
+          reminder_sent_at?: string | null;
           seats_taken?: number;
           series_id?: string | null;
           status?: Database['public']['Enums']['ride_status'];
@@ -526,6 +591,7 @@ export type Database = {
           notes?: string | null;
           origin?: unknown;
           origin_name?: string;
+          reminder_sent_at?: string | null;
           seats_taken?: number;
           series_id?: string | null;
           status?: Database['public']['Enums']['ride_status'];
@@ -652,6 +718,7 @@ export type Database = {
       };
       is_ride_creator: { Args: { p_ride_id: string; p_user_id?: string }; Returns: boolean };
       is_ride_member: { Args: { p_ride_id: string; p_user_id?: string }; Returns: boolean };
+      mark_ride_read: { Args: { p_ride_id: string }; Returns: undefined };
       materialize_ride_series: { Args: { p_horizon_days?: number; p_series_id?: string }; Returns: number };
       my_gender: { Args: Record<PropertyKey, never>; Returns: Database['public']['Enums']['gender'] };
       my_impact: {
@@ -672,6 +739,7 @@ export type Database = {
           gender: Database['public']['Enums']['gender'] | null;
           id: string;
           is_suspended: boolean;
+          locale: string;
           phone: string | null;
           rating_avg: number;
           rating_count: number;
@@ -688,6 +756,18 @@ export type Database = {
         };
       };
       my_university_id: { Args: Record<PropertyKey, never>; Returns: number };
+      my_unread_counts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          ride_id: string;
+          unread: number;
+        }[];
+      };
+      notify: {
+        Args: { p_actor: string; p_kind: string; p_ride: string; p_text?: string; p_user: string };
+        Returns: undefined;
+      };
+      register_push_token: { Args: { p_platform: string; p_token: string }; Returns: undefined };
       resolve_email: {
         Args: { p_email: string };
         Returns: {
@@ -719,6 +799,7 @@ export type Database = {
           origin_distance_m: number;
         }[];
       };
+      send_ride_reminders: { Args: Record<PropertyKey, never>; Returns: undefined };
       university_impact: {
         Args: { p_since?: string };
         Returns: {
@@ -731,6 +812,7 @@ export type Database = {
     Enums: {
       gender: 'female' | 'male' | 'undisclosed';
       member_status: 'pending' | 'accepted' | 'rejected' | 'left';
+      message_kind: 'user' | 'system';
       report_status: 'open' | 'reviewed' | 'actioned';
       ride_direction: 'to_campus' | 'from_campus';
       ride_status: 'open' | 'full' | 'completed' | 'cancelled' | 'expired';
@@ -848,6 +930,7 @@ export const Constants = {
     Enums: {
       gender: ['female', 'male', 'undisclosed'],
       member_status: ['pending', 'accepted', 'rejected', 'left'],
+      message_kind: ['user', 'system'],
       report_status: ['open', 'reviewed', 'actioned'],
       ride_direction: ['to_campus', 'from_campus'],
       ride_status: ['open', 'full', 'completed', 'cancelled', 'expired'],

@@ -18,6 +18,7 @@ import {
   Text,
 } from '@/components/ui';
 import { Spacing, Type } from '@/constants/theme';
+import { askForPushInContext } from '@/features/notifications/primer';
 import { usePlaces } from '@/features/places/api';
 import { PlacePicker } from '@/features/places/components/place-picker';
 import { useMyProfile } from '@/features/profile/api';
@@ -81,6 +82,7 @@ export default function CreateRideScreen() {
       onSuccess: (rideId) => {
         setForm(initialCreateRideForm());
         router.push({ pathname: '/ride/[id]', params: { id: rideId } });
+        void askForPushInContext();
       },
     });
   }

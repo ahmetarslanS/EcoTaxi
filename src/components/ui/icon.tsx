@@ -55,5 +55,6 @@ export const Icons = {
   trash: { ios: 'trash', android: 'delete' },
   info: { ios: 'info.circle', android: 'info' },
   phone: { ios: 'phone.fill', android: 'call' },
+  chat: { ios: 'bubble.left.and.bubble.right.fill', android: 'forum' },
   route: { ios: 'point.topleft.down.to.point.bottomright.curvepath', android: 'route' },
 } as const satisfies Record<string, IconName>;

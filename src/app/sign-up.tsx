@@ -59,7 +59,10 @@ export default function SignUpScreen() {
           textContentType="name"
           autoCapitalize="words"
           value={form.fullName}
-          onChangeText={(fullName) => setForm((f) => ({ ...f, fullName }))}
+          onChangeText={(fullName) => {
+            setForm((f) => ({ ...f, fullName }));
+            setErrors((e) => ({ ...e, fullName: undefined }));
+          }}
           error={errorText(errors.fullName)}
         />
         <TextField
@@ -71,7 +74,10 @@ export default function SignUpScreen() {
           keyboardType="email-address"
           textContentType="username"
           value={form.email}
-          onChangeText={(email) => setForm((f) => ({ ...f, email }))}
+          onChangeText={(email) => {
+            setForm((f) => ({ ...f, email }));
+            setErrors((e) => ({ ...e, email: undefined }));
+          }}
           error={errorText(errors.email)}
           hint={
             domainList.length ? t('auth.supportedDomains', { domains: domainList.join(', ') }) : undefined
@@ -80,8 +86,12 @@ export default function SignUpScreen() {
 
         <Pressable
           accessibilityRole="checkbox"
+          accessibilityLabel={`${t('auth.consentPrefix')}${t('auth.consentTerms')}${t('auth.consentAnd')}${t('auth.consentPrivacy')}${t('auth.consentSuffix')}`}
           accessibilityState={{ checked: form.consent }}
-          onPress={() => setForm((f) => ({ ...f, consent: !f.consent }))}
+          onPress={() => {
+            setForm((f) => ({ ...f, consent: !f.consent }));
+            setErrors((e) => ({ ...e, consent: undefined }));
+          }}
           style={styles.consent}>
           <View
             style={[

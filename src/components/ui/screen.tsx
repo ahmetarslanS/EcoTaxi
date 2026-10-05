@@ -38,7 +38,7 @@ export function Screen({ children, mode = 'header', footer, refreshControl }: Sc
   );
 
   const body = (
-    <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.flex} behavior="padding">
       {scroll}
       {footer ? (
         <View style={[styles.footer, { backgroundColor: theme.background, borderTopColor: theme.separator }]}>

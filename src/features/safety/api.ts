@@ -14,11 +14,13 @@ export function useReport() {
       details: string;
       userId?: string;
       rideId?: string;
+      messageId?: number;
     }) => {
       const { error } = await supabase.from('reports').insert({
         reporter_id: session!.user.id,
         reported_user_id: input.userId ?? null,
         ride_id: input.rideId ?? null,
+        message_id: input.messageId ?? null,
         reason: [input.reason, input.details.trim()].filter(Boolean).join(': '),
       });
       if (error) throw error;

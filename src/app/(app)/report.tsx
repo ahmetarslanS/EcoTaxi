@@ -11,7 +11,11 @@ import { useTheme } from '@/hooks/use-theme';
 export default function ReportScreen() {
   const { t } = useTranslation();
   const theme = useTheme();
-  const { rideId, userId } = useLocalSearchParams<{ rideId?: string; userId?: string }>();
+  const { rideId, userId, messageId } = useLocalSearchParams<{
+    rideId?: string;
+    userId?: string;
+    messageId?: string;
+  }>();
   const report = useReport();
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState('');
@@ -28,7 +32,7 @@ export default function ReportScreen() {
             onPress={() =>
               reason &&
               report.mutate(
-                { reason, details, rideId, userId },
+                { reason, details, rideId, userId, messageId: messageId ? Number(messageId) : undefined },
                 {
                   onSuccess: () => {
                     router.back();

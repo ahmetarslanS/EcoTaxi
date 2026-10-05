@@ -1,4 +1,4 @@
-import { Stack, useLocalSearchParams } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Alert, RefreshControl, StyleSheet, View } from 'react-native';
 
@@ -15,6 +15,8 @@ import {
 } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
+import { useUnreadCounts } from '@/features/chat/api';
+import { askForPushInContext } from '@/features/notifications/primer';
 import {
   perPersonFare,
   useCancelRide,
@@ -69,6 +71,7 @@ function RideDetailContent({
   const respond = useRespondToRequest();
   const cancel = useCancelRide();
   const stopSeries = useStopSeries();
+  const unread = useUnreadCounts().data?.[ride.id] ?? 0;
   const mutationError = [join, leave, respond, cancel, stopSeries].find((m) => m.error)?.error;
 
   const isCreator = ride.creator_id === me;
@@ -168,7 +171,12 @@ function RideDetailContent({
             title={t('rideDetail.join')}
             disabled={ride.status !== 'open'}
             loading={join.isPending}
-            onPress={() => join.mutate({ rideId: ride.id, rejoin: myMembership?.status === 'left' })}
+            onPress={() =>
+              join.mutate(
+                { rideId: ride.id, rejoin: myMembership?.status === 'left' },
+                { onSuccess: () => void askForPushInContext() },
+              )
+            }
           />
         );
     }
@@ -285,10 +293,13 @@ function RideDetailContent({
           </ListSection>
         ) : null}
 
-        {(isCreator || myMembership?.status === 'accepted') && isActive ? (
-          <Text variant="footnote" tone="tertiary" style={styles.center}>
-            {t('rideDetail.chatSoon')}
-          </Text>
+        {(isCreator || myMembership?.status === 'accepted') && ride.status !== 'expired' ? (
+          <Button
+            title={unread > 0 ? t('chat.openWithUnread', { count: unread }) : t('chat.open')}
+            icon={Icons.chat}
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/chat/[rideId]', params: { rideId: ride.id } })}
+          />
         ) : null}
       </Screen>
     </>

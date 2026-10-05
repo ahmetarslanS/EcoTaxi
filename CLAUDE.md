@@ -69,8 +69,14 @@ npm run db:demo         # local demo users + rides (password "demo-password"); r
 
 Put `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`, the local publishable key and
 `EXPO_PUBLIC_DEV_AUTO_LOGIN=demo@ecotaxi.local:demo-password` in `.env.development.local`, then `npm run ios`.
-Navigate without taps via `node scripts/sim-nav.cjs "__router.push('/create')"` and capture with
-`xcrun simctl io booted screenshot x.png`. `simctl openurl` deep links trigger an iOS confirm dialog — avoid.
+Real taps/typing on iOS: AXe (bundled with XcodeBuildMCP, no macOS Accessibility permission needed):
+`axe describe-ui --udid <id>` lists labelled elements + frames, `axe tap -x X -y Y --udid <id>`. The simulator
+keyboard is Turkish, so enter text via `xcrun simctl pbcopy <id>` + `axe key-combo --modifiers 227 --key 4/25`
+(Cmd+A, Cmd+V) instead of `axe type`. `node scripts/sim-nav.cjs "__router.push('/create')"` jumps screens.
+`simctl openurl` deep links trigger an iOS confirm dialog — avoid.
+
+Android: AVD `EcoTaxi_API36` (Android 16). `adb reverse tcp:54321 tcp:54321` so the emulator reaches local
+Supabase at 127.0.0.1; `npx expo run:android --device EcoTaxi_API36`. Drive with `adb shell input tap/text`.
 After `db:reset` the app may hold a session for a deleted user; AuthProvider signs it out on launch.
 
 ## Adding a university
