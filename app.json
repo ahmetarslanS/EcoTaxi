@@ -8,9 +8,11 @@
     "scheme": "ecotaxi",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.ecotaxi.app",
-      "supportsTablet": false
+      "supportsTablet": false,
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -31,13 +33,14 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#EE7D00",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 120,
+          "backgroundColor": "#EE7D00"
         }
       ],
       "expo-sqlite",
-      "expo-localization"
+      "expo-localization",
+      "@react-native-community/datetimepicker"
     ],
     "experiments": {
       "typedRoutes": true,

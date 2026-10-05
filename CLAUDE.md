@@ -2,61 +2,78 @@
 
 # EcoTaxi
 
-Ride-sharing app for Izmir University of Economics (IEU) students and staff: users post shared taxi rides
-(or carpools) to/from campus, others request to join, members chat, then rate each other.
-Origin: FENG 497 project report (2023–24). The report's Flutter/Firebase choices are superseded — see
-`docs/adr/0001-stack.md`. Roadmap and current phase: `docs/PLAN.md` (keep its checkboxes up to date).
+Ride-sharing app for university students and staff (first tenant: Izmir University of Economics). Users post
+shared taxi rides or free private-car rides to/from campus, others request to join, members coordinate, then
+rate each other. Origin: FENG 497 project report (2023–24); its Flutter/Firebase choices are superseded —
+see `docs/adr/0001-stack.md`. Roadmap + current phase: `docs/PLAN.md` (keep checkboxes up to date).
+UI rules: `docs/DESIGN.md`. Store/legal requirements: `docs/STORE_COMPLIANCE.md`.
 
 ## Stack
 
 - Expo SDK 57 (React Native 0.86, React 19, React Compiler on), TypeScript strict, Expo Router (`src/app`).
-- Supabase: Postgres + PostGIS, Auth (e-mail + 6-digit OTP), Realtime (chat), Storage (avatars), Edge Functions.
-- TanStack Query for server state; no global client-state library unless a real need appears.
-- zod for validation, i18next (`tr` default, `en`) for all user-facing strings.
-- Node ≥ 20.19.4 (`.nvmrc` → 22).
+- Supabase: Postgres + PostGIS + pg_cron, Auth (passwordless e-mail OTP; password as secondary), Realtime.
+- TanStack Query for server state; zod for validation; i18next (`tr` default, `en`).
+- Node ≥ 20.19.4 (`.nvmrc` → 22; run `source ~/.nvm/nvm.sh` in non-interactive shells).
 
 ## Layout
 
 ```
-src/app/            Routes only. Root _layout guards (app) vs auth screens with Stack.Protected.
-  (app)/            Signed-in area: NativeTabs, each tab folder has its own Stack.
-src/features/<x>/   Feature modules: api.ts (supabase calls + query hooks), schemas.ts, components/.
-src/components/ui/  Shared primitives (Button, TextField, Screen, Text, FormMessage). Use these.
-src/lib/            supabase client, query client, i18n.
-src/config/         env (zod-validated EXPO_PUBLIC_*), university e-mail domains.
-src/types/database.ts  GENERATED — never edit; run `npm run db:types`.
-supabase/migrations/   SQL migrations (source of truth for schema, RLS, business rules).
-scripts/db-smoke/      Fast SQL scenario test against a throwaway PostGIS container.
+src/app/                 Routes only.
+  _layout.tsx            Stack.Protected: (app) when signed in; sign-in/sign-up/verify otherwise; legal/[doc] always.
+  (app)/_layout.tsx      Stack over the tabs: ride/[id], edit-profile & report (formSheet).
+  (app)/(tabs)/          NativeTabs: (explore) = "/", create, trips, profile — each with its own Stack.
+src/features/<x>/        api.ts (supabase calls + query hooks), pure logic (schemas, create-form), components/.
+src/components/ui/       Design-system primitives — use these, extend them rather than restyling ad hoc.
+src/lib/                 supabase client, query client, i18n, format (Intl), db-errors.
+src/content/legal.ts     Terms + privacy (KVKK) texts, versioned by TERMS_VERSION in src/config/app.ts.
+src/types/database.ts    GENERATED — never edit; `npm run db:types`.
+supabase/migrations/     Schema, RLS, business rules, tenant data (source of truth).
+scripts/db-smoke/        Self-asserting SQL scenarios against a throwaway PostGIS container.
 ```
 
 ## Rules
 
-- **Security lives in the database.** Every table has RLS. Invariants (capacity, join/accept transitions,
-  rating eligibility, e-mail domain) are enforced by triggers/functions in SQL, not only in the app.
-  Client-side checks are for UX only.
-- Schema changes: add a new timestamped file in `supabase/migrations/` (never edit an applied one), then
-  `npm run db:smoke` (add a scenario for the new rule to `scripts/db-smoke/10_scenarios.sql`) and
-  `npm run db:types`.
-- Screens never call `supabase` directly; go through `src/features/*/api.ts`.
-- No hard-coded user-facing strings: add keys to `src/lib/i18n/tr.ts` and `en.ts` (en is type-checked
-  against tr). Validation/API errors carry i18n keys; render them with `useErrorText()`.
-- Colors/spacing come from `src/constants/theme.ts` via `useTheme()`; support dark mode.
-- Only `EXPO_PUBLIC_*` env vars reach the app, and they are public. Never put the service-role key in the app.
+- **Security lives in the database.** Every table has RLS; tenant isolation is `university_id = my_university_id()`.
+  Invariants (capacity, join/accept transitions, women-only, carpool-is-free, rating eligibility, e-mail domain,
+  suspension) are SQL triggers/constraints. Client checks are UX only.
+- **Private profile fields** (phone, gender, consent, moderation) are not selectable by other users (column grants).
+  Read your own via `rpc('my_profile')`, co-rider phones via `rpc('ride_contacts')`. Never `select('*')` on profiles
+  or rides (geography columns + revoked columns).
+- Schema changes: new timestamped file in `supabase/migrations/` (never edit an applied one — the init migration
+  has not been applied to the hosted project yet as of 2026-10-05; after `db push` it's frozen), add assertions to
+  `scripts/db-smoke/10_scenarios.sql`, run `npm run db:smoke`, then `npm run db:reset && npm run db:types`.
+- Reference/tenant data (universities, domains, places) goes in migrations, not `seed.sql` (seed is local-only).
+- Screens never call `supabase` directly; go through `src/features/*/api.ts`. SQL errors raised as codes
+  (`RIDE_FULL`, …) map to `dbErrors.*` i18n keys via `dbErrorKey()`.
+- No hard-coded user-facing strings: add keys to `src/lib/i18n/tr.ts` and `en.ts` (en is type-checked against tr).
+- Colors/spacing/type only from `src/constants/theme.ts` via `useTheme()`. Text on orange uses `onPrimary` (ink).
+- Only `EXPO_PUBLIC_*` env vars reach the app, and they are public. Never ship the secret/service-role key.
+  `.env.local` → hosted project; a `.env.development.local` (git-ignored) overrides it for local Supabase.
 - Install packages with `npx expo install`. Prefer free tiers; flag anything with a recurring cost.
+- Don't remove store-compliance features (account deletion, report/block, consent, legal screens).
 - Code, identifiers, commits in English; UI copy Turkish-first.
 
 ## Commands
 
 ```bash
-npm start              # dev server (needs a dev build for native modules: npm run ios / android)
-npm run check          # typecheck + lint + unit tests — run before declaring work done
-npm run db:start       # local Supabase (Docker) — prints URL + publishable key for .env.local
-npm run db:reset       # re-apply migrations + seed locally
-npm run db:types       # regenerate src/types/database.ts from local DB
-npm run db:smoke       # SQL business-rule scenarios (Docker, no Supabase CLI stack needed)
+npm run ios / android   # dev build on simulator/emulator (Expo Go can't load our native modules)
+npm run check           # typecheck + lint + unit tests — run before declaring work done
+npm run db:start        # local Supabase (Docker); Mailpit at http://127.0.0.1:54324 shows OTP e-mails
+npm run db:reset        # re-apply migrations + seed locally
+npm run db:types        # regenerate src/types/database.ts from local DB
+npm run db:smoke        # SQL business-rule scenarios (Docker only, ~30s)
+npm run db:demo         # local demo users + rides (password "demo-password"); run after db:reset
 ```
 
-## App Store / Play requirements already designed in
+## Seeing the app (simulator)
 
-In-app account deletion (`delete_my_account()`), report + block for user-generated content
-(`reports`, `blocks`), privacy policy link (Phase 6). Don't remove these.
+Put `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321`, the local publishable key and
+`EXPO_PUBLIC_DEV_AUTO_LOGIN=demo@ecotaxi.local:demo-password` in `.env.development.local`, then `npm run ios`.
+Navigate without taps via `node scripts/sim-nav.cjs "__router.push('/create')"` and capture with
+`xcrun simctl io booted screenshot x.png`. `simctl openurl` deep links trigger an iOS confirm dialog — avoid.
+After `db:reset` the app may hold a session for a deleted user; AuthProvider signs it out on launch.
+
+## Adding a university
+
+One migration: insert into `universities`, `university_domains` (domain → role), and `places` (one `is_campus`
+place + common pickup points). No app release needed.

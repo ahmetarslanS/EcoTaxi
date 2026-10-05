@@ -5,81 +5,66 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, FormMessage, Screen, Text, TextField } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
-import { signIn } from '@/features/auth/api';
+import { requestSignInCode } from '@/features/auth/api';
+import { AuthHeader } from '@/features/auth/components/auth-header';
 import { authErrorKey } from '@/features/auth/errors';
-import { signInSchema, validate, type FieldErrors } from '@/features/auth/schemas';
+import { emailSchema, validate } from '@/features/auth/schemas';
 import { useErrorText } from '@/lib/i18n/use-error-text';
-
-type Form = { email: string; password: string };
 
 export default function SignInScreen() {
   const { t } = useTranslation();
   const errorText = useErrorText();
-  const [form, setForm] = useState<Form>({ email: '', password: '' });
-  const [errors, setErrors] = useState<FieldErrors<Form>>({});
-  const [formError, setFormError] = useState<string>();
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string>();
   const [submitting, setSubmitting] = useState(false);
 
   async function onSubmit() {
-    const result = validate(signInSchema, form);
-    setErrors(result.errors ?? {});
-    setFormError(undefined);
-    if (!result.data) return;
-
+    const result = validate(emailSchema, { email });
+    if (!result.data) return setError(result.errors.email);
+    setError(undefined);
     setSubmitting(true);
     try {
-      await signIn(result.data.email, result.data.password);
-      // The root navigator switches to the app once the session arrives.
+      await requestSignInCode(result.data.email);
+      router.push({ pathname: '/verify', params: { email: result.data.email, mode: 'signin' } });
     } catch (e) {
-      const key = authErrorKey(e);
-      if (key === 'auth.errors.emailNotConfirmed') {
-        router.push({ pathname: '/verify-email', params: { email: result.data.email } });
-      } else {
-        setFormError(key);
-      }
+      setError(authErrorKey(e));
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <Text variant="title">{t('common.appName')}</Text>
-        <Text muted>{t('auth.tagline')}</Text>
-      </View>
-
-      <TextField
-        label={t('auth.email')}
-        placeholder={t('auth.emailPlaceholder')}
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-        textContentType="username"
-        value={form.email}
-        onChangeText={(email) => setForm((f) => ({ ...f, email }))}
-        error={errorText(errors.email)}
-      />
-      <TextField
-        label={t('auth.password')}
-        secureTextEntry
-        autoComplete="current-password"
-        textContentType="password"
-        value={form.password}
-        onChangeText={(password) => setForm((f) => ({ ...f, password }))}
-        error={errorText(errors.password)}
-        onSubmitEditing={onSubmit}
-      />
-      <FormMessage message={errorText(formError)} />
-
-      <Button title={t('auth.signIn')} loading={submitting} onPress={onSubmit} />
-
-      <View style={styles.links}>
-        <Link href="/forgot-password">
-          <Text variant="link">{t('auth.forgotPassword')}</Text>
-        </Link>
-        <Link href="/sign-up">
-          <Text variant="link">{t('auth.noAccount')}</Text>
+    <Screen
+      mode="bare"
+      footer={
+        <View style={styles.footer}>
+          <Text tone="secondary">{t('auth.noAccount')}</Text>
+          <Link href="/sign-up" asChild>
+            <Text tone="accent" weight="600" accessibilityRole="link" suppressHighlighting>
+              {t('auth.signUpLink')}
+            </Text>
+          </Link>
+        </View>
+      }>
+      <AuthHeader showMark title={t('common.appName')} subtitle={t('auth.tagline')} />
+      <View style={styles.form}>
+        <TextField
+          label={t('auth.email')}
+          placeholder={t('auth.emailPlaceholder')}
+          autoCapitalize="none"
+          autoComplete="email"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="username"
+          returnKeyType="send"
+          value={email}
+          onChangeText={setEmail}
+          onSubmitEditing={onSubmit}
+        />
+        <FormMessage message={errorText(error)} />
+        <Button title={t('auth.sendCode')} loading={submitting} onPress={onSubmit} />
+        <Link href={{ pathname: '/sign-in-password', params: { email } }} asChild>
+          <Button title={t('auth.usePassword')} variant="plain" />
         </Link>
       </View>
     </Screen>
@@ -87,6 +72,6 @@ export default function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { marginTop: Spacing.xl, marginBottom: Spacing.lg, gap: Spacing.xs },
-  links: { gap: Spacing.md, alignItems: 'center', marginTop: Spacing.sm },
+  form: { gap: Spacing.lg },
+  footer: { flexDirection: 'row', justifyContent: 'center', gap: Spacing.xs, paddingVertical: Spacing.sm },
 });

@@ -6,11 +6,10 @@ export function authErrorKey(error: unknown): string {
   switch (error.code) {
     case 'invalid_credentials':
       return 'auth.errors.invalidCredentials';
-    case 'email_not_confirmed':
-      return 'auth.errors.emailNotConfirmed';
-    case 'user_already_exists':
-    case 'email_exists':
-      return 'auth.errors.alreadyRegistered';
+    case 'otp_disabled':
+    case 'signup_disabled':
+    case 'user_not_found':
+      return 'auth.errors.noAccount';
     case 'otp_expired':
       return 'auth.errors.otpExpired';
     case 'over_email_send_rate_limit':

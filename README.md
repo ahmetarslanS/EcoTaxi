@@ -17,11 +17,14 @@ Gereksinimler: Node 22 (`nvm use`), Docker Desktop (yerel Supabase için), iOS i
 ```bash
 npm install
 npm run db:start            # yerel Supabase'i başlatır, API URL ve publishable key'i yazdırır
+npm run db:demo             # yerel demo kullanıcılar ve yolculuklar (şifre: demo-password)
 cp .env.example .env.local  # yazdırılan değerleri buraya gir
 npm run ios                 # veya: npm run android (ilk seferde dev build derler)
 ```
 
-Yerel ortamda doğrulama e-postaları gönderilmez; Supabase'in yerel e-posta arayüzünden (http://127.0.0.1:54324) okunur.
+Giriş şifresizdir: e-postaya 6 haneli kod gelir. Yerel ortamda e-postalar gönderilmez; http://127.0.0.1:54324 adresindeki yerel e-posta kutusundan okunur.
+
+Belgeler: [Yol haritası](docs/PLAN.md) · [Tasarım](docs/DESIGN.md) · [Mağaza uyumu](docs/STORE_COMPLIANCE.md)
 
 ## Komutlar
 

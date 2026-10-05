@@ -1,41 +1,32 @@
+import { TERMS_VERSION } from '@/config/app';
 import { supabase } from '@/lib/supabase';
 
 // Thin wrappers so screens never talk to supabase.auth directly. All throw on error.
+// Primary sign-in is passwordless: an e-mailed 6-digit code (no SMS costs, no passwords to reset).
 
-export async function signIn(email: string, password: string) {
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) throw error;
-}
-
-/** With e-mail confirmation enabled this returns no session; the user must verify the code. */
-export async function signUp(fullName: string, email: string, password: string) {
-  const { error } = await supabase.auth.signUp({
+/** Sign-up: creates the account (DB rejects non-university addresses) and e-mails a code. */
+export async function requestSignUpCode(email: string, fullName: string) {
+  const { error } = await supabase.auth.signInWithOtp({
     email,
-    password,
-    options: { data: { full_name: fullName } },
+    options: { shouldCreateUser: true, data: { full_name: fullName, terms_version: TERMS_VERSION } },
   });
   if (error) throw error;
 }
 
-export async function verifySignUpCode(email: string, token: string) {
+/** Sign-in: e-mails a code to an existing account only. */
+export async function requestSignInCode(email: string) {
+  const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: false } });
+  if (error) throw error;
+}
+
+export async function verifyEmailCode(email: string, token: string) {
   const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
   if (error) throw error;
 }
 
-export async function resendSignUpCode(email: string) {
-  const { error } = await supabase.auth.resend({ email, type: 'signup' });
-  if (error) throw error;
-}
-
-export async function sendPasswordResetCode(email: string) {
-  const { error } = await supabase.auth.resetPasswordForEmail(email);
-  if (error) throw error;
-}
-
-export async function resetPassword(email: string, token: string, newPassword: string) {
-  const { error: verifyError } = await supabase.auth.verifyOtp({ email, token, type: 'recovery' });
-  if (verifyError) throw verifyError;
-  const { error } = await supabase.auth.updateUser({ password: newPassword });
+/** Secondary path, e.g. the store-review demo account. */
+export async function signInWithPassword(email: string, password: string) {
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) throw error;
 }
 

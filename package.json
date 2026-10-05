@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "dependencies": {
     "@expo/ui": "~57.0.21",
+    "@react-native-community/datetimepicker": "9.1.0",
     "@supabase/supabase-js": "^2.109.0",
     "@tanstack/react-query": "^5.104.1",
     "expo": "~57.0.26",
@@ -11,6 +12,7 @@
     "expo-device": "~57.0.2",
     "expo-font": "~57.0.4",
     "expo-glass-effect": "~57.0.4",
+    "expo-haptics": "~57.0.3",
     "expo-image": "~57.0.5",
     "expo-linking": "~57.0.11",
     "expo-localization": "~57.0.2",
@@ -61,7 +63,8 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts && prettier --write src/types/database.ts",
-    "db:smoke": "./scripts/db-smoke/run.sh"
+    "db:smoke": "./scripts/db-smoke/run.sh",
+    "db:demo": "node scripts/dev-demo.mjs"
   },
   "private": true
 }

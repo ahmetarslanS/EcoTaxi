@@ -1,28 +1,27 @@
 import { z } from 'zod';
 
-import { isUniversityEmail } from '@/config/university';
-
 // Messages are i18n keys; screens translate them.
-const email = z.string().trim().toLowerCase().pipe(z.email('auth.errors.invalidEmail'));
+export const emailField = z.string().trim().toLowerCase().pipe(z.email('auth.errors.invalidEmail'));
 
-const password = z.string().min(8, 'auth.errors.passwordTooShort');
-
-const code = z
+export const codeField = z
   .string()
   .trim()
   .regex(/^\d{6}$/, 'auth.errors.codeInvalid');
 
-export const signInSchema = z.object({ email, password });
+export const emailSchema = z.object({ email: emailField });
 
-export const signUpSchema = z.object({
-  fullName: z.string().trim().min(2, 'auth.errors.nameRequired').max(80),
-  email: email.refine(isUniversityEmail, 'auth.errors.notUniversityEmail'),
-  password,
+export const passwordSignInSchema = z.object({
+  email: emailField,
+  password: z.string().min(1, 'auth.errors.passwordRequired'),
 });
 
-export const verifySchema = z.object({ email, code });
-
-export const resetPasswordSchema = z.object({ email, code, password });
+export function makeSignUpSchema(isAllowedEmail: (email: string) => boolean) {
+  return z.object({
+    fullName: z.string().trim().min(2, 'auth.errors.nameRequired').max(80),
+    email: emailField.refine(isAllowedEmail, 'auth.errors.notUniversityEmail'),
+    consent: z.literal(true, 'auth.errors.consentRequired'),
+  });
+}
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 

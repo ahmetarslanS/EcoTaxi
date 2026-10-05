@@ -5,100 +5,108 @@ Her fazın sonunda `npm run check` ve `npm run db:smoke` yeşil olmalı; mümkü
 
 Durum: ✅ bitti · 🟡 devam ediyor · ⬜ başlanmadı
 
+İlgili belgeler: [Tasarım ilkeleri](DESIGN.md) · [Mağaza uyumu](STORE_COMPLIANCE.md) · [Teknoloji kararı](adr/0001-stack.md)
+
 ---
 
 ## Faz 0 — Altyapı ✅
 
-- [x] Expo SDK 57 + TypeScript + Expo Router iskeleti, feature tabanlı klasör yapısı
-- [x] Supabase CLI, `supabase/config.toml` (e-posta doğrulama açık, OTP şablonları)
-- [x] İlk migration: profiller, yolculuklar, üyelikler, mesajlar, puanlar, şikâyet/engelleme, push token, `search_rides`, hesap silme
-- [x] RLS + trigger'larla iş kuralları; `scripts/db-smoke` senaryo testleri
+- [x] Expo SDK 57 + TypeScript + Expo Router, feature tabanlı yapı
+- [x] Supabase şeması, RLS + trigger'larla iş kuralları, `scripts/db-smoke` (kendini doğrulayan SQL senaryoları)
 - [x] ESLint, Prettier, Jest, GitHub Actions CI
-- [x] TR/EN i18n, açık/koyu tema, marka rengi
+- [x] TR/EN i18n, açık/koyu tema
 
-## Faz 1 — Kimlik ve Profil 🟡
+## Faz 1 — Kimlik, Profil, Çok Üniversite 🟡
 
-Rapor FR-1, FR-2 · Hedef: Üniversite e-postasıyla kayıt olup giriş yapabilmek.
+- [x] **Çok üniversiteli şema:** `universities`, `university_domains`, `allowed_emails`; kullanıcı, nokta ve yolculuk
+      üniversiteye bağlı; RLS ile üniversiteler birbirini görmez. İlk kiracı: İEÜ (`std.ieu.edu.tr`, `ieu.edu.tr`)
+- [x] **Şifresiz giriş:** e-postaya 6 haneli kod (SMS yok). Şifreyle giriş ikincil yol (mağaza demo hesabı için)
+- [x] Kayıtta Kullanım Koşulları + KVKK onayı (sürümüyle kaydediliyor)
+- [x] Profil: kişisel bilgiler (ad, isteğe bağlı telefon ve cinsiyet), hesap silme, yasal metinler
+- [x] Gizlilik: telefon/cinsiyet başkalarına kapalı (sütun yetkisi), telefon yalnızca aynı yolculuktaki onaylı üyelere
+- [x] Marka ikonu, splash, tasarım sistemi ([DESIGN.md](DESIGN.md))
+- [ ] **(Sen)** Hosted Supabase'e migration'ları uygula — komutlar aşağıda
+- [ ] **(Sen)** Özel SMTP: hosted Supabase'in varsayılan e-postası yalnızca proje ekibine mail atar; öğrencilere
+      kod gitmesi için Resend (ücretsiz katman) + alan adı gerekli
+- [ ] Profil fotoğrafı (Supabase Storage) — isteğe bağlı, sonra
+- [ ] Gerçek cihazda uçtan uca test (iOS + Android)
 
-- [x] Kayıt (ad, üniversite e-postası, şifre) — yalnızca `@std.ieu.edu.tr` / `@ieu.edu.tr` (DB'de zorunlu)
-- [x] 6 haneli kodla e-posta doğrulama, kodu tekrar gönderme
-- [x] Giriş, şifremi unuttum (kod + yeni şifre), çıkış
-- [x] Profil ekranı, uygulama içi hesap silme
-- [ ] **(Sen)** Supabase'de hosted proje aç, `.env.local` doldur, migration'ları `supabase db push` ile uygula
-- [ ] Özel SMTP (Resend free) — Supabase yerleşik SMTP canlı kullanım için yetersiz
-- [ ] Profil düzenleme + avatar (Supabase Storage, boyut sınırlı bucket + RLS)
-- [ ] KVKK aydınlatma metni + kayıt ekranında onay kutusu
-- [ ] Gerçek cihazda dev build ile uçtan uca test (`npm run ios` / `npm run android`)
-
-## Faz 2 — Yolculuk Oluşturma ve Listeleme ⬜
+## Faz 2 — Yolculuklar ✅ (ilk sürüm)
 
 Rapor FR-3, FR-4 · Mockup: Şekil 12, 13, 14
 
-- [ ] `places` koordinatlarını sahada/haritada doğrula, gerekirse nokta ekle
-- [ ] Yolculuk oluştur: **IEU'ya / IEU'dan** geçişi (mockup'taki "TO IUE / FROM IUE"), kayıtlı noktadan seç veya haritadan pin, tarih-saat, kapasite, tahmini ücret, not
-- [ ] Kişi başı ücret gösterimi (toplam ücret ÷ dolu koltuk)
-- [ ] Liste: yaklaşan yolculuklar, yön ve gün filtresi (mockup'taki tarih şeridi), çek-yenile
-- [ ] Detay: rota haritası (`react-native-maps`), üyeler, oluşturanın puanı
-- [ ] Katılma isteği → oluşturan onaylar/reddeder; üye ayrılabilir; oluşturan düzenler/iptal eder
-- [ ] "Yolculuklarım" (oluşturduklarım + katıldıklarım)
+- [x] Keşfet: Kampüse/Kampüsten, 7 günlük gün şeridi, yolculuk kartları, çek-yenile, boş durum
+- [x] Oluştur: yön, kayıtlı noktadan seçim, native tarih/saat, kişi sayısı, taksi/özel araç, tahmini ücret ve kişi başı pay
+- [x] **Özel araçta ücret yok** (DB kısıtı + koşullar + şikâyet nedeni)
+- [x] **Kadınlara özel yolculuk:** yalnızca profilinde "Kadın" olanlar oluşturur, görür, katılır (RLS + trigger)
+- [x] **Tekrarlayan yolculuk:** gün seçimi + bitiş tarihi (en çok 120 gün); pg_cron önümüzdeki 7 günü sürekli üretir; seriyi durdurma
+- [x] Detay: rota, ayrıntılar, düzenleyen ve katılımcılar (puanlarıyla), katılma isteği → kabul/ret, ayrılma, iptal
+- [x] Yolculuklarım: yaklaşan/geçmiş, bekleyen istek rozeti
+- [x] Şikâyet ve engelleme
+- [x] Geçmiş yolculukların otomatik kapanması (pg_cron, 15 dk'da bir)
+- [ ] `places` koordinatlarını haritada doğrula, nokta listesini genişlet
 
-## Faz 3 — Arama ve Eşleştirme ⬜
+## Faz 3 — Arama ve Harita ⬜
 
-Rapor FR-7, "Effective Search and Matchmaking"
-
-- [ ] `search_rides` RPC ile konum + zaman aralığı araması, mesafe gösterimi
-- [ ] Eşleşme yoksa "Bu rota için yolculuk açılınca haber ver" (kayıtlı arama → bildirim)
-- [ ] Yaygın rotalar için tek dokunuşla arama (son aramalar)
+- [ ] Harita (`expo-maps`; Android için Google Maps API anahtarı) — detayda rota, oluştururken pin
+- [ ] Konuma yakın yolculuk araması (`search_rides` RPC hazır)
+- [ ] "Bu rota için yolculuk açılınca haber ver" (kayıtlı arama → bildirim)
 
 ## Faz 4 — Sohbet ve Bildirimler ⬜
 
 Rapor FR-5 · Mockup: Şekil 15
 
-- [ ] Yolculuk başına grup sohbeti (Supabase Realtime), yalnızca onaylı üyeler
-- [ ] Mesajlar sekmesi: yolculuk sohbetleri, okunmamış rozeti
+- [ ] Yolculuk başına grup sohbeti (Supabase Realtime; tablo ve RLS hazır)
 - [ ] Push bildirimleri (Expo Push + DB webhook → Edge Function): katılma isteği, onay/ret, yeni mesaj, kalkıştan 30 dk önce hatırlatma
-- [ ] Arama/e-posta: telefon yalnızca kullanıcı paylaşırsa (`tel:` / `mailto:` link)
+- [ ] Onaylı üyeler arasında telefonla arama (`ride_contacts` hazır)
 
-## Faz 5 — Puanlama, Güvenlik, Geçmiş ⬜
+## Faz 5 — Puanlama ⬜
 
-Rapor FR-6, "Feedback and Ratings", "User Verification and Safety"
-
-- [ ] Kalkıştan sonra yolculuğun otomatik "tamamlandı" olması (pg_cron) — oluşturan elle de kapatabilir
-- [ ] Tamamlanan yolculuk sonrası üyeleri 1–5 yıldız + yorumla puanlama
-- [ ] Kullanıcı şikâyet etme / engelleme (App Store kuralı 1.2 için zorunlu)
-- [ ] Yolculuk geçmişi
-- [ ] Moderasyon: başlangıçta Supabase Dashboard'dan `reports` takibi
+- [ ] Tamamlanan yolculuktan sonra 1–5 yıldız + yorum (tablo, RLS ve ortalama trigger'ı hazır)
+- [ ] Engellenenler listesi ve engeli kaldırma
 
 ## Faz 6 — Yayına Hazırlık ⬜
 
-- [ ] Uygulama ikonu, splash, mağaza görselleri
-- [ ] EAS Build profilleri (development / preview / production), TestFlight + Play Internal Testing
-- [ ] Gizlilik politikası sayfası, mağaza veri beyanları
-- [ ] Hata takibi (Sentry free tier)
-- [ ] Supabase: free projenin 7 gün hareketsizlikte duraklaması → canlıda Pro planı kararı
-- [ ] **Hukuki kontrol:** Özel araçla ücret karşılığı yolcu taşıma Türkiye'de ticari taşımacılık
-      sayılabilir. `carpool` tipi yalnızca "masraf paylaşımı" olarak sunulmalı veya hukuki görüş alınana
-      kadar kapalı tutulmalı (raporun risk analizindeki "Legal and regulatory compliances" maddesi).
+Ayrıntılı liste: [STORE_COMPLIANCE.md](STORE_COMPLIANCE.md)
 
-## Sonrası (fikir havuzu)
+- [ ] Alan adı → destek e-postası, gizlilik/koşullar/hesap silme sayfaları
+- [ ] Yasal metinlerin hukuki incelemesi
+- [ ] Mağaza demo hesabı (`allowed_emails`)
+- [ ] EAS Build profilleri, TestFlight, Play kapalı test (≥12 kişi, 14 gün)
+- [ ] App Privacy / Data safety formları, yaş derecelendirmesi
+- [ ] Sentry (free) hata takibi
+- [ ] Supabase Free'nin 7 gün hareketsizlikte duraklaması → canlıda Pro planı kararı
 
-- **CO₂ / para tasarrufu sayacı** — "Bu dönem paylaşarak X kg CO₂ ve Y ₺ tasarruf ettin" (projenin "eco" vurgusu)
-- **Tekrarlayan yolculuklar** — "Her Pzt/Çar 08:15 Üçkuyular → IEU"
-- **Ders programına göre öneri** — kullanıcının ders saatlerine uygun yolculukları öne çıkarma
-- **Kadınlara özel yolculuk** — şema alanı (`women_only`) hazır; profil cinsiyet beyanı ve kurallar netleşince açılır
-- Kampüs kapısı/otopark doluluk bilgisi, diğer üniversitelere açılma (`allowed_email_domains` tablosu hazır)
+## Fikir havuzu
+
+- Ders programına göre yolculuk önerisi
+- Kampüs liderlik tablosu (en çok CO₂ tasarrufu sağlayan bölümler)
+- Diğer üniversitelerin eklenmesi: `universities` + `university_domains` + `places` için tek bir migration yeter
 
 ---
 
+## Hosted Supabase kurulumu (bir kez)
+
+```bash
+npx supabase login                                      # tarayıcıda onay
+npx supabase link --project-ref blijvanliuevpollgaoj    # veritabanı şifresini sorar
+npx supabase db push                                    # şema + İEÜ verisi
+```
+
+Ardından Dashboard'da:
+
+1. **Authentication > Sign In / Providers > Email:** "Confirm email" açık olmalı.
+2. **Authentication > Emails > Templates:** "Confirm signup" ve "Magic Link" şablonlarında link yerine
+   `{{ .Token }}` olmalı — içerik `supabase/templates/*.html` dosyalarında. (Alternatif: `npx supabase config push`.)
+3. **Authentication > Emails > SMTP Settings:** Resend bilgileri (bkz. Faz 1).
+
 ## Rapora göre güncellenen kararlar
 
-Ayrıntı: [`docs/adr/0001-stack.md`](adr/0001-stack.md)
-
-| Rapor                            | Şimdi                                                | Neden                                              |
-| -------------------------------- | ---------------------------------------------------- | -------------------------------------------------- |
-| Flutter / Dart                   | Expo (React Native) + TypeScript                     | Ekip tercihi, EAS ile OTA güncelleme               |
-| Firebase (Firestore, Auth, FCM)  | Supabase (Postgres + PostGIS) + Expo Push            | Konum/zaman sorgusu, ilişkisel veri, sabit maliyet |
-| MVC                              | Feature modülleri + TanStack Query                   | React ekosisteminin doğal yapısı                   |
-| E-posta **ve** telefon doğrulama | Yalnızca üniversite e-postası (OTP)                  | SMS ücretli; e-posta zaten üniversite kimliği      |
-| Passenger / Driver sınıfları     | Yolculuk bazında rol + `taxi_share` / `carpool` tipi | Aynı kişi bir gün yolcu, ertesi gün sürücü         |
-| Gantt 2023–2024                  | Bu dosyadaki fazlar                                  | —                                                  |
+| Rapor                        | Şimdi                                           | Neden                                                 |
+| ---------------------------- | ----------------------------------------------- | ----------------------------------------------------- |
+| Flutter / Dart               | Expo (React Native) + TypeScript                | Ekip tercihi, EAS ile OTA güncelleme                  |
+| Firebase                     | Supabase (Postgres + PostGIS) + Expo Push       | Konum/zaman sorgusu, ilişkisel veri, sabit maliyet    |
+| MVC                          | Feature modülleri + TanStack Query              | React ekosisteminin doğal yapısı                      |
+| E-posta + telefon doğrulama  | Şifresiz e-posta kodu                           | SMS ücretli; üniversite e-postası zaten kimlik kanıtı |
+| Passenger / Driver sınıfları | Yolculuk bazında rol + `taxi_share` / `carpool` | Aynı kişi bir gün yolcu, ertesi gün sürücü            |
+| Tek üniversite               | Çok üniversiteli (kiracı = üniversite)          | Diğer kampüslere açılabilmek için                     |
