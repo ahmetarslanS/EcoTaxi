@@ -171,6 +171,7 @@ export const tr = {
   profile: {
     roleStudent: 'Öğrenci',
     roleStaff: 'Akademik/İdari Personel',
+    roleAlumni: 'Mezun',
     rating: '{{avg}} · {{count}} değerlendirme',
     noRating: 'Henüz değerlendirme yok',
     impactTitle: 'Katkın',

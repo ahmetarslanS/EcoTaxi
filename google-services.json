@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "164307747246",
+    "project_id": "ecotaxi-f6c6d",
+    "storage_bucket": "ecotaxi-f6c6d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:164307747246:android:c938eec082306ea225c83f",
+        "android_client_info": {
+          "package_name": "com.ecotaxi.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAvLY-WXfvh5DGDFFRBPcihPEg5ATCvhyc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

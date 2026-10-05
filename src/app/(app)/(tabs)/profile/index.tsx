@@ -9,6 +9,7 @@ import { Radius, Spacing } from '@/constants/theme';
 import { deleteMyAccount, signOut } from '@/features/auth/api';
 import { useAuth } from '@/features/auth/auth-provider';
 import { useMyImpact, useMyProfile } from '@/features/profile/api';
+import { roleLabel } from '@/features/profile/role-label';
 import { useTheme } from '@/hooks/use-theme';
 import { formatNumber } from '@/lib/format';
 
@@ -69,7 +70,7 @@ export default function ProfileScreen() {
           <View style={styles.identityText}>
             <Text variant="title2">{p.full_name}</Text>
             <Text variant="subhead" tone="secondary">
-              {p.role === 'staff' ? t('profile.roleStaff') : t('profile.roleStudent')}
+              {roleLabel(p.role)}
               {p.university ? ` · ${p.university.short_name}` : ''}
             </Text>
             <View style={styles.rating}>

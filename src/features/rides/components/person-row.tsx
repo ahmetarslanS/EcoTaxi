@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Avatar, Icon, Icons, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
+import { roleLabel } from '@/features/profile/role-label';
 import { useTheme } from '@/hooks/use-theme';
 import { formatNumber } from '@/lib/format';
 
@@ -26,7 +27,7 @@ export function PersonRow({
 }) {
   const { t } = useTranslation();
   const theme = useTheme();
-  const role = person.role === 'staff' ? t('profile.roleStaff') : t('profile.roleStudent');
+  const role = roleLabel(person.role);
   return (
     <View style={styles.row}>
       <Avatar name={person.full_name} id={person.id} size={40} />

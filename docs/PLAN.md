@@ -25,7 +25,7 @@ Durum: ✅ bitti · 🟡 devam ediyor · ⬜ başlanmadı
 - [x] Profil: kişisel bilgiler (ad, isteğe bağlı telefon ve cinsiyet), hesap silme, yasal metinler
 - [x] Gizlilik: telefon/cinsiyet başkalarına kapalı (sütun yetkisi), telefon yalnızca aynı yolculuktaki onaylı üyelere
 - [x] Marka ikonu, splash, tasarım sistemi ([DESIGN.md](DESIGN.md))
-- [ ] **(Sen)** Hosted Supabase'e migration'ları uygula — komutlar aşağıda
+- [x] Hosted Supabase'e migration'lar uygulandı
 - [ ] **(Sen)** Özel SMTP: hosted Supabase'in varsayılan e-postası yalnızca proje ekibine mail atar; öğrencilere
       kod gitmesi için Resend (ücretsiz katman) + alan adı gerekli
 - [ ] Profil fotoğrafı (Supabase Storage) — isteğe bağlı, sonra
@@ -65,8 +65,8 @@ Rapor FR-5 · Mockup: Şekil 15
       iptal, kalkıştan ~30 dk önce hatırlatma; metin alıcının diline göre
 - [x] Push teslimi: DB → Expo Push API (pg_net), sunucu/secret yok; bildirime dokununca ilgili ekran açılır
 - [x] İzin, ilk yolculuk oluşturma/katılma anında kendi açıklamamızla isteniyor
-- [ ] **(Sen)** Expo hesabı + `npx eas-cli init` → `projectId` (ücretsiz). Bu olmadan cihaz push token'ı alınamaz
-- [ ] **(Sen)** Android push: Firebase projesi (yalnızca FCM, ücretsiz) → `google-services.json` + FCM V1 anahtarını EAS'a yükle
+- [x] EAS projesi `@ahmetarslan3/ecotaxi` (projectId app.json'da)
+- [x] Android push: Firebase `ecotaxi-f6c6d` (yalnızca FCM), `google-services.json` repoda, FCM V1 anahtarı EAS'ta
 - [ ] **(Sen)** iOS push: Apple Developer hesabı ($99/yıl) → APNs anahtarı EAS'a. iOS simülatörü uzak push almaz
 - [ ] Uygulama içi bildirim listesi (tablo hazır)
 

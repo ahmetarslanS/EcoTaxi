@@ -22,7 +22,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.ecotaxi.app"
+      "package": "com.ecotaxi.app",
+      "googleServicesFile": "./google-services.json"
     },
     "web": {
       "output": "static",

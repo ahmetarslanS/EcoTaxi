@@ -23,6 +23,9 @@ select t.ok((select count(*) = 7 from public.profiles), 'profiles created for ev
 select t.ok((select role = 'staff' from public.profiles where id = '00000000-0000-0000-0000-00000000000b'), 'staff role from domain, case-insensitive');
 select t.ok((select terms_accepted_at is not null from public.profiles where id = '00000000-0000-0000-0000-00000000000a'), 'terms acceptance stored');
 select t.ok((select university_id = (select id from public.universities where slug = 'ieu') from public.profiles where id = '00000000-0000-0000-0000-0000000000aa'), 'allow-listed email joins its university');
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a1', 'mezun@alu.ieu.edu.tr');
+select t.ok((select role = 'alumni' from public.profiles where id = '00000000-0000-0000-0000-0000000000a1'), 'alumni domain signs up as alumni');
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000a1';
 select t.expect_error($$insert into auth.users (email) values ('hacker@gmail.com')$$, 'EMAIL_DOMAIN_NOT_ALLOWED');
 select t.expect_error($$insert into auth.users (email) values ('x@ieu.edu.tr.evil.com')$$, 'EMAIL_DOMAIN_NOT_ALLOWED');
 

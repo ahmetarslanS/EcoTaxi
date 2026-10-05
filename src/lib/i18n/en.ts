@@ -173,6 +173,7 @@ export const en: Translations = {
   profile: {
     roleStudent: 'Student',
     roleStaff: 'Faculty/Staff',
+    roleAlumni: 'Alumni',
     rating: '{{avg}} · {{count}} ratings',
     noRating: 'No ratings yet',
     impactTitle: 'Your impact',

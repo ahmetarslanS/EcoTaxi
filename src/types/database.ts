@@ -817,7 +817,7 @@ export type Database = {
       ride_direction: 'to_campus' | 'from_campus';
       ride_status: 'open' | 'full' | 'completed' | 'cancelled' | 'expired';
       ride_type: 'taxi_share' | 'carpool';
-      user_role: 'student' | 'staff';
+      user_role: 'student' | 'staff' | 'alumni';
     };
     CompositeTypes: {
       [_ in never]: never;
@@ -935,7 +935,7 @@ export const Constants = {
       ride_direction: ['to_campus', 'from_campus'],
       ride_status: ['open', 'full', 'completed', 'cancelled', 'expired'],
       ride_type: ['taxi_share', 'carpool'],
-      user_role: ['student', 'staff'],
+      user_role: ['student', 'staff', 'alumni'],
     },
   },
 } as const;
